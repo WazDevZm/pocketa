@@ -9,6 +9,7 @@ import {
   ActivityIndicator,
   View,
 } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { Colors, Spacing, Radius, FontSize } from '../constants';
 
 type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'apple' | 'google';
@@ -19,7 +20,6 @@ interface ButtonProps {
   variant?: ButtonVariant;
   loading?: boolean;
   disabled?: boolean;
-  icon?: React.ReactNode;
   style?: ViewStyle;
   textStyle?: TextStyle;
   fullWidth?: boolean;
@@ -31,7 +31,6 @@ export const Button: React.FC<ButtonProps> = ({
   variant = 'primary',
   loading = false,
   disabled = false,
-  icon,
   style,
   textStyle,
   fullWidth = true,
@@ -58,44 +57,60 @@ export const Button: React.FC<ButtonProps> = ({
 
   const getButtonStyle = (): ViewStyle => {
     switch (variant) {
-      case 'primary':
-        return styles.primaryButton;
-      case 'secondary':
-        return styles.secondaryButton;
-      case 'outline':
-        return styles.outlineButton;
-      case 'ghost':
-        return styles.ghostButton;
-      case 'apple':
-        return styles.appleButton;
-      case 'google':
-        return styles.googleButton;
-      default:
-        return styles.primaryButton;
+      case 'primary':   return styles.primaryButton;
+      case 'secondary': return styles.secondaryButton;
+      case 'outline':   return styles.outlineButton;
+      case 'ghost':     return styles.ghostButton;
+      case 'apple':     return styles.appleButton;
+      case 'google':    return styles.googleButton;
+      default:          return styles.primaryButton;
     }
   };
 
   const getTextStyle = (): TextStyle => {
     switch (variant) {
-      case 'primary':
-        return styles.primaryText;
-      case 'secondary':
-        return styles.secondaryText;
-      case 'outline':
-        return styles.outlineText;
-      case 'ghost':
-        return styles.ghostText;
-      case 'apple':
-        return styles.appleText;
-      case 'google':
-        return styles.googleText;
-      default:
-        return styles.primaryText;
+      case 'primary':   return styles.primaryText;
+      case 'secondary': return styles.secondaryText;
+      case 'outline':   return styles.outlineText;
+      case 'ghost':     return styles.ghostText;
+      case 'apple':     return styles.appleText;
+      case 'google':    return styles.googleText;
+      default:          return styles.primaryText;
     }
   };
 
+  // Built-in icons per variant
+  const renderIcon = () => {
+    if (variant === 'google') {
+      return (
+        <Ionicons
+          name="logo-google"
+          size={18}
+          color="#4285F4"
+          style={styles.iconLeft}
+        />
+      );
+    }
+    if (variant === 'apple') {
+      return (
+        <Ionicons
+          name="logo-apple"
+          size={18}
+          color={Colors.white}
+          style={styles.iconLeft}
+        />
+      );
+    }
+    return null;
+  };
+
   return (
-    <Animated.View style={{ transform: [{ scale: scaleAnim }], width: fullWidth ? '100%' : undefined }}>
+    <Animated.View
+      style={{
+        transform: [{ scale: scaleAnim }],
+        width: fullWidth ? '100%' : undefined,
+      }}
+    >
       <TouchableOpacity
         onPress={onPress}
         onPressIn={handlePressIn}
@@ -117,7 +132,7 @@ export const Button: React.FC<ButtonProps> = ({
           />
         ) : (
           <View style={styles.content}>
-            {icon && <View style={styles.iconWrapper}>{icon}</View>}
+            {renderIcon()}
             <Text style={[styles.baseText, getTextStyle(), textStyle]}>{label}</Text>
           </View>
         )}
@@ -141,15 +156,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: Spacing.sm,
   },
-  iconWrapper: {
-    marginRight: 4,
+  iconLeft: {
+    marginRight: 10,
   },
   disabled: {
     opacity: 0.5,
   },
-  // Primary
+  // Primary — neon green
   primaryButton: {
     backgroundColor: Colors.primary,
   },
@@ -188,9 +202,11 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     fontSize: FontSize.md,
   },
-  // Apple
+  // Apple — black bg, green border
   appleButton: {
     backgroundColor: Colors.black,
+    borderWidth: 1.5,
+    borderColor: Colors.primary,
     borderRadius: Radius.lg,
   },
   appleText: {
@@ -198,7 +214,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     fontSize: FontSize.md,
   },
-  // Google
+  // Google — white bg, subtle border
   googleButton: {
     backgroundColor: Colors.white,
     borderWidth: 1.5,

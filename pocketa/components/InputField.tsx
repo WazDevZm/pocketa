@@ -9,6 +9,7 @@ import {
   TouchableOpacity,
   ViewStyle,
 } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { Colors, Spacing, Radius, FontSize } from '../constants';
 
 interface InputFieldProps extends TextInputProps {
@@ -17,6 +18,8 @@ interface InputFieldProps extends TextInputProps {
   leftElement?: React.ReactNode;
   rightElement?: React.ReactNode;
   containerStyle?: ViewStyle;
+  /** Pass true to render a password field with eye toggle */
+  isPassword?: boolean;
 }
 
 export const InputField: React.FC<InputFieldProps> = ({
@@ -25,9 +28,11 @@ export const InputField: React.FC<InputFieldProps> = ({
   leftElement,
   rightElement,
   containerStyle,
+  isPassword = false,
   ...props
 }) => {
   const [isFocused, setIsFocused] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const borderAnim = useRef(new Animated.Value(0)).current;
 
   const handleFocus = () => {
@@ -52,7 +57,10 @@ export const InputField: React.FC<InputFieldProps> = ({
 
   const borderColor = borderAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: [error ? Colors.error : Colors.border, error ? Colors.error : Colors.borderFocus],
+    outputRange: [
+      error ? Colors.error : Colors.border,
+      error ? Colors.error : Colors.borderFocus,
+    ],
   });
 
   const borderWidth = borderAnim.interpolate({
@@ -60,28 +68,48 @@ export const InputField: React.FC<InputFieldProps> = ({
     outputRange: [1.5, 2],
   });
 
+  const eyeIcon = (
+    <TouchableOpacity
+      onPress={() => setShowPassword((v) => !v)}
+      hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+      activeOpacity={0.7}
+    >
+      <Ionicons
+        name={showPassword ? 'eye-off-outline' : 'eye-outline'}
+        size={20}
+        color={isFocused ? Colors.textSecondary : Colors.textMuted}
+      />
+    </TouchableOpacity>
+  );
+
   return (
     <View style={[styles.container, containerStyle]}>
       {label && <Text style={styles.label}>{label}</Text>}
       <Animated.View
-        style={[
-          styles.inputWrapper,
-          {
-            borderColor,
-            borderWidth,
-          },
-        ]}
+        style={[styles.inputWrapper, { borderColor, borderWidth }]}
       >
-        {leftElement && <View style={styles.leftElement}>{leftElement}</View>}
+        {leftElement && (
+          <View style={styles.leftElement}>{leftElement}</View>
+        )}
         <TextInput
           {...props}
-          style={[styles.input, leftElement ? styles.inputWithLeft : null, props.style]}
+          secureTextEntry={isPassword ? !showPassword : false}
+          style={[
+            styles.input,
+            leftElement ? styles.inputWithLeft : null,
+            props.style,
+          ]}
           onFocus={handleFocus}
           onBlur={handleBlur}
           placeholderTextColor={Colors.textMuted}
           selectionColor={Colors.primary}
         />
-        {rightElement && <View style={styles.rightElement}>{rightElement}</View>}
+        {/* Password eye toggle takes priority over rightElement */}
+        {isPassword ? (
+          <View style={styles.rightElement}>{eyeIcon}</View>
+        ) : rightElement ? (
+          <View style={styles.rightElement}>{rightElement}</View>
+        ) : null}
       </Animated.View>
       {error && <Text style={styles.errorText}>{error}</Text>}
     </View>
@@ -125,7 +153,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   rightElement: {
-    marginLeft: 4,
+    marginLeft: 8,
     justifyContent: 'center',
     alignItems: 'center',
   },

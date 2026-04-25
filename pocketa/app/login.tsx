@@ -12,95 +12,44 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 import { Button, InputField, AuthCard, Divider } from '../components';
-import { Colors, Spacing, FontSize, Radius } from '../constants';
+import { Colors, Spacing, FontSize } from '../constants';
 
 const { height } = Dimensions.get('window');
 
-// SVG-style Google "G" icon using pure View/Text — no emoji
-const GoogleIcon = () => (
-  <View style={googleIconStyles.container}>
-    <Text style={googleIconStyles.letter}>G</Text>
-  </View>
-);
-
-// Apple icon using a simple geometric shape — no emoji
-const AppleIcon = () => (
-  <View style={appleIconStyles.container}>
-    <Text style={appleIconStyles.letter}></Text>
-  </View>
-);
-
-const googleIconStyles = StyleSheet.create({
-  container: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    borderWidth: 1.5,
-    borderColor: '#4285F4',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  letter: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: '#4285F4',
-    fontFamily: 'Inter_700Bold',
-    lineHeight: 14,
-  },
-});
-
-const appleIconStyles = StyleSheet.create({
-  container: {
-    width: 20,
-    height: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  letter: {
-    fontSize: 16,
-    color: Colors.white,
-    fontFamily: 'Inter_700Bold',
-    lineHeight: 20,
-  },
-});
-
 export default function LoginScreen() {
-  const [email, setEmail] = useState('');
+  const [email, setEmail]           = useState('');
+  const [password, setPassword]     = useState('');
   const [emailError, setEmailError] = useState('');
-  const [loading, setLoading] = useState(false);
+  const [passError, setPassError]   = useState('');
+  const [loading, setLoading]       = useState(false);
 
-  const fadeAnim = useRef(new Animated.Value(0)).current;
+  const fadeAnim  = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(30)).current;
 
   useEffect(() => {
     Animated.parallel([
-      Animated.timing(fadeAnim, {
-        toValue: 1,
-        duration: 500,
-        useNativeDriver: true,
-      }),
-      Animated.spring(slideAnim, {
-        toValue: 0,
-        useNativeDriver: true,
-        tension: 60,
-        friction: 10,
-      }),
+      Animated.timing(fadeAnim, { toValue: 1, duration: 500, useNativeDriver: true }),
+      Animated.spring(slideAnim, { toValue: 0, useNativeDriver: true, tension: 60, friction: 10 }),
     ]).start();
   }, []);
 
-  const validateEmail = (value: string) => {
-    if (!value.trim()) return 'Email is required';
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return 'Enter a valid email address';
-    return '';
+  const validate = () => {
+    let valid = true;
+    if (!email.trim()) {
+      setEmailError('Email is required'); valid = false;
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setEmailError('Enter a valid email address'); valid = false;
+    }
+    if (!password.trim()) {
+      setPassError('Password is required'); valid = false;
+    }
+    return valid;
   };
 
   const handleContinue = () => {
-    const error = validateEmail(email);
-    if (error) {
-      setEmailError(error);
-      return;
-    }
+    if (!validate()) return;
     setLoading(true);
     setTimeout(() => {
       setLoading(false);
@@ -121,69 +70,81 @@ export default function LoginScreen() {
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
-          {/* Decorative background blobs */}
+          {/* Background blobs */}
           <View style={styles.bgShape1} />
           <View style={styles.bgShape2} />
 
           <Animated.View
-            style={[
-              styles.content,
-              { opacity: fadeAnim, transform: [{ translateY: slideAnim }] },
-            ]}
+            style={[styles.content, { opacity: fadeAnim, transform: [{ translateY: slideAnim }] }]}
           >
-            {/* Wordmark header */}
+            {/* Wordmark */}
             <View style={styles.header}>
               <Text style={styles.logoWordmark}>pocketa</Text>
             </View>
 
-            {/* Auth Card */}
             <AuthCard style={styles.card}>
               <Text style={styles.title}>Welcome back</Text>
               <Text style={styles.subtitle}>Sign in to continue</Text>
 
-              {/* Email input */}
+              {/* Email */}
               <InputField
                 label="Email Address"
                 placeholder="you@example.com"
                 value={email}
-                onChangeText={(v) => {
-                  setEmail(v);
-                  if (emailError) setEmailError('');
-                }}
+                onChangeText={(v) => { setEmail(v); if (emailError) setEmailError(''); }}
                 error={emailError}
                 keyboardType="email-address"
                 autoCapitalize="none"
                 autoCorrect={false}
-                returnKeyType="done"
-                onSubmitEditing={handleContinue}
+                returnKeyType="next"
+                leftElement={
+                  <Ionicons name="mail-outline" size={18} color={Colors.textMuted} />
+                }
               />
 
-              {/* Continue button */}
+              {/* Password */}
+              <InputField
+                label="Password"
+                placeholder="Enter your password"
+                value={password}
+                onChangeText={(v) => { setPassword(v); if (passError) setPassError(''); }}
+                error={passError}
+                isPassword
+                returnKeyType="done"
+                onSubmitEditing={handleContinue}
+                leftElement={
+                  <Ionicons name="lock-closed-outline" size={18} color={Colors.textMuted} />
+                }
+              />
+
+              {/* Forgot password */}
+              <TouchableOpacity style={styles.forgotRow} activeOpacity={0.7}>
+                <Text style={styles.forgotText}>Forgot password?</Text>
+              </TouchableOpacity>
+
+              {/* Sign in button */}
               <Button
-                label="Continue with Email"
+                label="Sign In"
                 onPress={handleContinue}
                 variant="primary"
                 loading={loading}
-                disabled={!email.trim()}
+                disabled={!email.trim() || !password.trim()}
                 style={styles.continueBtn}
               />
 
-              {/* Divider */}
               <Divider label="OR" />
 
-              {/* Social buttons */}
+              {/* Social */}
               <View style={styles.socialButtons}>
                 <Button
                   label="Continue with Google"
                   onPress={() => {}}
                   variant="google"
-                  icon={<GoogleIcon />}
                 />
                 <Button
                   label="Continue with Apple"
                   onPress={() => {}}
                   variant="apple"
-                  icon={<AppleIcon />}
                 />
               </View>
             </AuthCard>
@@ -196,7 +157,6 @@ export default function LoginScreen() {
               </TouchableOpacity>
             </View>
 
-            {/* Terms */}
             <Text style={styles.terms}>
               By continuing, you agree to our{' '}
               <Text style={styles.termsLink}>Terms of Service</Text>
@@ -215,9 +175,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.background,
   },
-  flex: {
-    flex: 1,
-  },
+  flex: { flex: 1 },
   scrollContent: {
     flexGrow: 1,
     paddingHorizontal: Spacing.lg,
@@ -250,13 +208,12 @@ const styles = StyleSheet.create({
   header: {
     marginBottom: Spacing.xl,
   },
-  // Minimalist wordmark — light weight, spaced letters
   logoWordmark: {
-    fontSize: 26,
+    fontSize: 24,
     fontWeight: '300',
     color: Colors.textPrimary,
-    letterSpacing: 5,
-    fontFamily: 'Inter_400Regular',
+    letterSpacing: -0.5,
+    fontFamily: 'Unbounded_300Light',
   },
   card: {
     marginBottom: Spacing.lg,
@@ -276,8 +233,17 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_400Regular',
     lineHeight: 22,
   },
+  forgotRow: {
+    alignSelf: 'flex-end',
+    marginTop: -Spacing.xs,
+    marginBottom: Spacing.md,
+  },
+  forgotText: {
+    fontSize: FontSize.sm,
+    color: Colors.textSecondary,
+    fontFamily: 'Inter_500Medium',
+  },
   continueBtn: {
-    marginTop: Spacing.xs,
     marginBottom: Spacing.xs,
   },
   socialButtons: {
@@ -299,7 +265,6 @@ const styles = StyleSheet.create({
     color: Colors.textPrimary,
     fontWeight: '700',
     fontFamily: 'Inter_700Bold',
-    textDecorationLine: 'underline',
   },
   terms: {
     fontSize: FontSize.xs,

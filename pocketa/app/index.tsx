@@ -166,14 +166,12 @@ const styles = StyleSheet.create({
   logoContainer: {
     alignItems: 'center',
   },
-  // Pure wordmark — thin weight, wide tracking, minimal
   logoWordmark: {
     fontSize: 42,
     fontWeight: '300',
     color: Colors.textPrimary,
-    letterSpacing: 6,
-    fontFamily: 'Inter_400Regular',
-    textTransform: 'lowercase',
+    letterSpacing: -1,
+    fontFamily: 'Unbounded_300Light',
   },
   // Small green accent dot under the wordmark
   logoDot: {

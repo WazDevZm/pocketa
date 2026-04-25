@@ -12,58 +12,11 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 import { Button, InputField, AuthCard, Divider } from '../components';
-import { Colors, Spacing, FontSize, Radius } from '../constants';
+import { Colors, Spacing, FontSize } from '../constants';
 
 const { height } = Dimensions.get('window');
-
-// Google icon — circle with "G" letter, no emoji
-const GoogleIcon = () => (
-  <View style={googleIconStyles.container}>
-    <Text style={googleIconStyles.letter}>G</Text>
-  </View>
-);
-
-// Apple icon — plain text mark, no emoji
-const AppleIcon = () => (
-  <View style={appleIconStyles.container}>
-    <Text style={appleIconStyles.letter}></Text>
-  </View>
-);
-
-const googleIconStyles = StyleSheet.create({
-  container: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    borderWidth: 1.5,
-    borderColor: '#4285F4',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  letter: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: '#4285F4',
-    fontFamily: 'Inter_700Bold',
-    lineHeight: 14,
-  },
-});
-
-const appleIconStyles = StyleSheet.create({
-  container: {
-    width: 20,
-    height: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  letter: {
-    fontSize: 16,
-    color: Colors.white,
-    fontFamily: 'Inter_700Bold',
-    lineHeight: 20,
-  },
-});
 
 interface FormData {
   firstName: string;
@@ -90,7 +43,7 @@ const Checkbox: React.FC<{ checked: boolean; onToggle: () => void }> = ({
   const handlePress = () => {
     Animated.sequence([
       Animated.timing(scaleAnim, { toValue: 0.85, duration: 80, useNativeDriver: true }),
-      Animated.timing(scaleAnim, { toValue: 1, duration: 80, useNativeDriver: true }),
+      Animated.timing(scaleAnim, { toValue: 1,    duration: 80, useNativeDriver: true }),
     ]).start();
     onToggle();
   };
@@ -104,7 +57,9 @@ const Checkbox: React.FC<{ checked: boolean; onToggle: () => void }> = ({
           { transform: [{ scale: scaleAnim }] },
         ]}
       >
-        {checked && <Text style={styles.checkmark}>✓</Text>}
+        {checked && (
+          <Ionicons name="checkmark" size={14} color={Colors.textOnPrimary} />
+        )}
       </Animated.View>
     </TouchableOpacity>
   );
@@ -118,25 +73,16 @@ export default function SignUpScreen() {
     dob: '',
     agreed: false,
   });
-  const [errors, setErrors] = useState<FormErrors>({});
+  const [errors, setErrors]   = useState<FormErrors>({});
   const [loading, setLoading] = useState(false);
 
-  const fadeAnim = useRef(new Animated.Value(0)).current;
+  const fadeAnim  = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(30)).current;
 
   useEffect(() => {
     Animated.parallel([
-      Animated.timing(fadeAnim, {
-        toValue: 1,
-        duration: 500,
-        useNativeDriver: true,
-      }),
-      Animated.spring(slideAnim, {
-        toValue: 0,
-        useNativeDriver: true,
-        tension: 60,
-        friction: 10,
-      }),
+      Animated.timing(fadeAnim, { toValue: 1, duration: 500, useNativeDriver: true }),
+      Animated.spring(slideAnim, { toValue: 0, useNativeDriver: true, tension: 60, friction: 10 }),
     ]).start();
   }, []);
 
@@ -148,18 +94,18 @@ export default function SignUpScreen() {
   };
 
   const validate = (): boolean => {
-    const newErrors: FormErrors = {};
-    if (!form.firstName.trim()) newErrors.firstName = 'First name is required';
-    if (!form.lastName.trim()) newErrors.lastName = 'Last name is required';
+    const e: FormErrors = {};
+    if (!form.firstName.trim()) e.firstName = 'First name is required';
+    if (!form.lastName.trim())  e.lastName  = 'Last name is required';
     if (!form.email.trim()) {
-      newErrors.email = 'Email is required';
+      e.email = 'Email is required';
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
-      newErrors.email = 'Enter a valid email address';
+      e.email = 'Enter a valid email address';
     }
-    if (!form.dob.trim()) newErrors.dob = 'Date of birth is required';
-    if (!form.agreed) newErrors.agreed = 'You must agree to continue';
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
+    if (!form.dob.trim())   e.dob    = 'Date of birth is required';
+    if (!form.agreed)       e.agreed = 'You must agree to continue';
+    setErrors(e);
+    return Object.keys(e).length === 0;
   };
 
   const handleSignUp = () => {
@@ -172,14 +118,10 @@ export default function SignUpScreen() {
   };
 
   const formatDOB = (text: string) => {
-    const cleaned = text.replace(/\D/g, '');
-    if (cleaned.length >= 4) {
-      return cleaned.slice(0, 2) + '/' + cleaned.slice(2, 4) + '/' + cleaned.slice(4, 8);
-    }
-    if (cleaned.length >= 2) {
-      return cleaned.slice(0, 2) + '/' + cleaned.slice(2);
-    }
-    return cleaned;
+    const c = text.replace(/\D/g, '');
+    if (c.length >= 4) return c.slice(0, 2) + '/' + c.slice(2, 4) + '/' + c.slice(4, 8);
+    if (c.length >= 2) return c.slice(0, 2) + '/' + c.slice(2);
+    return c;
   };
 
   return (
@@ -195,34 +137,27 @@ export default function SignUpScreen() {
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
-          {/* Background blobs */}
           <View style={styles.bgShape1} />
           <View style={styles.bgShape2} />
 
           <Animated.View
-            style={[
-              styles.content,
-              { opacity: fadeAnim, transform: [{ translateY: slideAnim }] },
-            ]}
+            style={[styles.content, { opacity: fadeAnim, transform: [{ translateY: slideAnim }] }]}
           >
-            {/* Back button + wordmark */}
+            {/* Header */}
             <View style={styles.header}>
               <TouchableOpacity
                 style={styles.backButton}
                 onPress={() => router.back()}
                 activeOpacity={0.7}
               >
-                <Text style={styles.backArrow}>←</Text>
+                <Ionicons name="arrow-back" size={20} color={Colors.textPrimary} />
               </TouchableOpacity>
               <Text style={styles.logoWordmark}>pocketa</Text>
             </View>
 
-            {/* Auth Card */}
             <AuthCard style={styles.card}>
               <Text style={styles.title}>Finish signing up</Text>
-              <Text style={styles.subtitle}>
-                Just a few more details to get started
-              </Text>
+              <Text style={styles.subtitle}>Just a few more details to get started</Text>
 
               {/* Name row */}
               <View style={styles.nameRow}>
@@ -234,6 +169,9 @@ export default function SignUpScreen() {
                   error={errors.firstName}
                   autoCapitalize="words"
                   containerStyle={styles.halfInput}
+                  leftElement={
+                    <Ionicons name="person-outline" size={16} color={Colors.textMuted} />
+                  }
                 />
                 <InputField
                   label="Last Name"
@@ -256,6 +194,9 @@ export default function SignUpScreen() {
                 keyboardType="email-address"
                 autoCapitalize="none"
                 autoCorrect={false}
+                leftElement={
+                  <Ionicons name="mail-outline" size={18} color={Colors.textMuted} />
+                }
               />
 
               {/* Date of birth */}
@@ -267,6 +208,9 @@ export default function SignUpScreen() {
                 error={errors.dob}
                 keyboardType="numeric"
                 maxLength={10}
+                leftElement={
+                  <Ionicons name="calendar-outline" size={18} color={Colors.textMuted} />
+                }
               />
 
               {/* Terms checkbox */}
@@ -288,7 +232,7 @@ export default function SignUpScreen() {
                 </View>
               </View>
 
-              {/* Create account button */}
+              {/* Create account */}
               <Button
                 label="Create Account"
                 onPress={handleSignUp}
@@ -297,27 +241,22 @@ export default function SignUpScreen() {
                 style={styles.signUpBtn}
               />
 
-              {/* Divider */}
               <Divider label="OR" />
 
-              {/* Social buttons */}
               <View style={styles.socialButtons}>
                 <Button
                   label="Continue with Google"
                   onPress={() => {}}
                   variant="google"
-                  icon={<GoogleIcon />}
                 />
                 <Button
                   label="Continue with Apple"
                   onPress={() => {}}
                   variant="apple"
-                  icon={<AppleIcon />}
                 />
               </View>
             </AuthCard>
 
-            {/* Sign in link */}
             <View style={styles.footer}>
               <Text style={styles.footerText}>Already have an account? </Text>
               <TouchableOpacity onPress={() => router.back()} activeOpacity={0.7}>
@@ -336,9 +275,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.background,
   },
-  flex: {
-    flex: 1,
-  },
+  flex: { flex: 1 },
   scrollContent: {
     flexGrow: 1,
     paddingHorizontal: Spacing.lg,
@@ -387,18 +324,12 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 2,
   },
-  backArrow: {
-    fontSize: 20,
-    color: Colors.textPrimary,
-    fontWeight: '400',
-  },
-  // Minimalist wordmark
   logoWordmark: {
-    fontSize: 22,
+    fontSize: 20,
     fontWeight: '300',
     color: Colors.textPrimary,
-    letterSpacing: 4,
-    fontFamily: 'Inter_400Regular',
+    letterSpacing: -0.5,
+    fontFamily: 'Unbounded_300Light',
   },
   card: {
     marginBottom: Spacing.lg,
@@ -447,11 +378,6 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.primary,
     borderColor: Colors.primary,
   },
-  checkmark: {
-    fontSize: 13,
-    color: Colors.textOnPrimary,
-    fontWeight: '800',
-  },
   checkboxTextWrapper: {
     flex: 1,
   },
@@ -463,9 +389,8 @@ const styles = StyleSheet.create({
   },
   checkboxLink: {
     color: Colors.textPrimary,
-    fontWeight: '600',
-    fontFamily: 'Inter_600SemiBold',
-    textDecorationLine: 'underline',
+    fontWeight: '700',
+    fontFamily: 'Inter_700Bold',
   },
   checkboxError: {
     fontSize: FontSize.xs,
@@ -495,6 +420,5 @@ const styles = StyleSheet.create({
     color: Colors.textPrimary,
     fontWeight: '700',
     fontFamily: 'Inter_700Bold',
-    textDecorationLine: 'underline',
   },
 });
