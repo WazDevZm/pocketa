@@ -53,7 +53,7 @@ export default function LoginScreen() {
     setLoading(true);
     setTimeout(() => {
       setLoading(false);
-      router.push('/signup');
+      router.push('/dashboard');
     }, 1200);
   };
 
@@ -156,6 +156,15 @@ export default function LoginScreen() {
                 <Text style={styles.footerLink}>Create one</Text>
               </TouchableOpacity>
             </View>
+
+            {/* Testing link */}
+            <TouchableOpacity 
+              onPress={() => router.push('/dashboard')} 
+              activeOpacity={0.7}
+              style={styles.testingLink}
+            >
+              <Text style={styles.testingText}>🧪 Skip to Dashboard (Testing)</Text>
+            </TouchableOpacity>
 
             <Text style={styles.terms}>
               By continuing, you agree to our{' '}
@@ -278,5 +287,17 @@ const styles = StyleSheet.create({
     color: Colors.textSecondary,
     fontWeight: '600',
     fontFamily: 'Inter_600SemiBold',
+  },
+  testingLink: {
+    alignSelf: 'center',
+    paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.md,
+    marginBottom: Spacing.md,
+  },
+  testingText: {
+    fontSize: FontSize.sm,
+    color: Colors.primary,
+    fontFamily: 'Inter_600SemiBold',
+    textAlign: 'center',
   },
 });

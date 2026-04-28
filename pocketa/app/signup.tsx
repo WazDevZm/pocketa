@@ -113,7 +113,7 @@ export default function SignUpScreen() {
     setLoading(true);
     setTimeout(() => {
       setLoading(false);
-      router.replace('/login');
+      router.replace('/dashboard');
     }, 1500);
   };
 

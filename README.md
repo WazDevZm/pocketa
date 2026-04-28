@@ -1,4 +1,4 @@
-# pocketa
+# **pocketa**
 
 A modern, minimal React Native app built with **Expo SDK 54** and **TypeScript**. Premium UI with a soft neon-green accent, Inter typography, and smooth animations throughout.
 
@@ -45,7 +45,7 @@ A modern, minimal React Native app built with **Expo SDK 54** and **TypeScript**
 
 ### Logo
 
-The logo is a pure **wordmark** — the word `pocketa` rendered in Inter 300 (light weight) with wide letter-spacing. No icon box or graphic mark. A small green dot sits beneath the wordmark on the splash screen as a minimal accent.
+The logo is a pure **wordmark** — the word **`pocketa`** rendered in Inter 300 (light weight) with wide letter-spacing. No icon box or graphic mark. A small green dot sits beneath the wordmark on the splash screen as a minimal accent.
 
 ### Animations
 
