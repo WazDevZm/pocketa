@@ -89,7 +89,7 @@ export default function LoginScreen() {
               {/* Email */}
               <InputField
                 label="Email Address"
-                placeholder="you@example.com"
+                placeholder="wazingwa@polariscloud.ai"
                 value={email}
                 onChangeText={(v) => { setEmail(v); if (emailError) setEmailError(''); }}
                 error={emailError}
