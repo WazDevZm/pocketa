@@ -8,13 +8,13 @@ import type { User, Session } from '@supabase/supabase-js';
 /**
  * Sign up a new user with email and password
  */
-export const signUp = async (email: string, password: string, userData?: { name?: string }) => {
+export const signUp = async (email: string, password: string, userData?: Record<string, string>) => {
   try {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
       options: {
-        data: userData, // Additional user metadata
+        data: userData,
       },
     });
 

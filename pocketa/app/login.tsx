@@ -9,12 +9,14 @@ import {
   KeyboardAvoidingView,
   Platform,
   Dimensions,
+  Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Button, InputField, AuthCard, Divider } from '../components';
 import { Colors, Spacing, FontSize } from '../constants';
+import { getCurrentSession, resetPassword, signIn } from '../services/supabaseService';
 
 const { height } = Dimensions.get('window');
 
@@ -23,7 +25,9 @@ export default function LoginScreen() {
   const [password, setPassword]     = useState('');
   const [emailError, setEmailError] = useState('');
   const [passError, setPassError]   = useState('');
+  const [authError, setAuthError]   = useState('');
   const [loading, setLoading]       = useState(false);
+  const [recovering, setRecovering] = useState(false);
 
   const fadeAnim  = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(30)).current;
@@ -33,6 +37,13 @@ export default function LoginScreen() {
       Animated.timing(fadeAnim, { toValue: 1, duration: 500, useNativeDriver: true }),
       Animated.spring(slideAnim, { toValue: 0, useNativeDriver: true, tension: 60, friction: 10 }),
     ]).start();
+
+    void (async () => {
+      const session = await getCurrentSession();
+      if (session) {
+        router.replace('/dashboard');
+      }
+    })();
   }, []);
 
   const validate = () => {
@@ -51,10 +62,41 @@ export default function LoginScreen() {
   const handleContinue = () => {
     if (!validate()) return;
     setLoading(true);
-    setTimeout(() => {
+    setAuthError('');
+
+    void (async () => {
+      const { error } = await signIn(email.trim().toLowerCase(), password);
       setLoading(false);
-      router.push('/dashboard');
-    }, 1200);
+
+      if (error) {
+        setAuthError(error);
+        return;
+      }
+
+      router.replace('/dashboard');
+    })();
+  };
+
+  const handleForgotPassword = () => {
+    if (!email.trim()) {
+      setEmailError('Enter the email address for your account');
+      return;
+    }
+
+    setRecovering(true);
+    setAuthError('');
+
+    void (async () => {
+      const { error } = await resetPassword(email.trim().toLowerCase());
+      setRecovering(false);
+
+      if (error) {
+        setAuthError(error);
+        return;
+      }
+
+      Alert.alert('Reset link sent', 'Check your email for password reset instructions.');
+    })();
   };
 
   return (
@@ -94,6 +136,7 @@ export default function LoginScreen() {
                 onChangeText={(v) => { setEmail(v); if (emailError) setEmailError(''); }}
                 error={emailError}
                 keyboardType="email-address"
+                autoComplete="email"
                 autoCapitalize="none"
                 autoCorrect={false}
                 returnKeyType="next"
@@ -110,6 +153,7 @@ export default function LoginScreen() {
                 onChangeText={(v) => { setPassword(v); if (passError) setPassError(''); }}
                 error={passError}
                 isPassword
+                autoComplete="password"
                 returnKeyType="done"
                 onSubmitEditing={handleContinue}
                 leftElement={
@@ -118,9 +162,16 @@ export default function LoginScreen() {
               />
 
               {/* Forgot password */}
-              <TouchableOpacity style={styles.forgotRow} activeOpacity={0.7}>
+              <TouchableOpacity
+                style={styles.forgotRow}
+                activeOpacity={0.7}
+                onPress={handleForgotPassword}
+                disabled={recovering || loading}
+              >
                 <Text style={styles.forgotText}>Forgot password?</Text>
               </TouchableOpacity>
+
+              {authError ? <Text style={styles.authError}>{authError}</Text> : null}
 
               {/* Sign in button */}
               <Button
@@ -138,12 +189,12 @@ export default function LoginScreen() {
               <View style={styles.socialButtons}>
                 <Button
                   label="Continue with Google"
-                  onPress={() => {}}
+                  onPress={() => Alert.alert('Coming soon', 'Google sign-in is not connected yet.')}
                   variant="google"
                 />
                 <Button
                   label="Continue with Apple"
-                  onPress={() => {}}
+                  onPress={() => Alert.alert('Coming soon', 'Apple sign-in is not connected yet.')}
                   variant="apple"
                 />
               </View>
@@ -163,7 +214,8 @@ export default function LoginScreen() {
               activeOpacity={0.7}
               style={styles.testingLink}
             >
-              <Text style={styles.testingText}>🧪 Skip to Dashboard (Testing)</Text>
+              <Text style={styles.terms}>🧪Skip to Dashboard (Testing)</Text>
+              <Text style ={styles.terms}>This App is being built Wazingwa Mugala, Sofware Engineer @ Google</Text>
             </TouchableOpacity>
 
             <Text style={styles.terms}>
@@ -254,6 +306,12 @@ const styles = StyleSheet.create({
   },
   continueBtn: {
     marginBottom: Spacing.xs,
+  },
+  authError: {
+    fontSize: FontSize.sm,
+    color: Colors.error,
+    marginBottom: Spacing.md,
+    fontFamily: 'Inter_500Medium',
   },
   socialButtons: {
     gap: Spacing.sm,

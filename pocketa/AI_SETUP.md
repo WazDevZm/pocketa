@@ -23,7 +23,7 @@ OpenRouter API (API Key stored securely)
 The API key is stored in `.env` file (NOT committed to git):
 
 ```env
-OPENROUTER_API_KEY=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
+OPENROUTER_API_KEY=your_openrouter_api_key_here
 ```
 
 ### 2. Client Service (`services/aiService.ts`)

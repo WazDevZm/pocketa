@@ -1,5 +1,5 @@
 // Simple API test with fallback models
-const OPENROUTER_API_KEY = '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';
+const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY || process.env.EXPO_PUBLIC_OPENROUTER_API_KEY || '';
 const OPENROUTER_API_URL = 'https://openrouter.ai/api/v1/chat/completions';
 
 // Try multiple free models in case one is rate-limited

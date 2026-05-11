@@ -87,43 +87,6 @@ export default function VoiceExpenseScreen() {
     }
   }, [isListening]);
 
-  const parseVoiceInput = (text: string) => {
-    // Parse for both income and expense
-    const lowerText = text.toLowerCase();
-    
-    // Determine if it's income or expense
-    const isIncome = lowerText.includes('received') || lowerText.includes('got') || 
-                     lowerText.includes('income') || lowerText.includes('allowance') ||
-                     lowerText.includes('salary') || lowerText.includes('paid');
-    
-    // Extract amount
-    const amountMatch = lowerText.match(/(\d+)/);
-    if (!amountMatch) return null;
-    
-    const amount = parseInt(amountMatch[1]);
-    
-    // Extract category
-    let category = 'Food';
-    if (isIncome) {
-      if (lowerText.includes('allowance')) category = 'Allowance';
-      else if (lowerText.includes('salary')) category = 'Salary';
-      else if (lowerText.includes('gift')) category = 'Gift';
-      else category = 'Income';
-    } else {
-      if (lowerText.includes('food') || lowerText.includes('lunch') || lowerText.includes('dinner') || lowerText.includes('breakfast')) {
-        category = 'Food';
-      } else if (lowerText.includes('transport') || lowerText.includes('bus') || lowerText.includes('taxi') || lowerText.includes('fare')) {
-        category = 'Transport';
-      } else if (lowerText.includes('airtime') || lowerText.includes('data') || lowerText.includes('bundle')) {
-        category = 'Airtime';
-      } else if (lowerText.includes('school') || lowerText.includes('book') || lowerText.includes('fee')) {
-        category = 'School';
-      }
-    }
-    
-    return { amount, category, type: isIncome ? 'income' as const : 'expense' as const };
-  };
-
   const handleStartListening = async () => {
     setIsListening(true);
     

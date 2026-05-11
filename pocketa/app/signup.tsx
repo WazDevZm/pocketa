@@ -9,12 +9,14 @@ import {
   KeyboardAvoidingView,
   Platform,
   Dimensions,
+  Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Button, InputField, AuthCard, Divider } from '../components';
 import { Colors, Spacing, FontSize } from '../constants';
+import { getCurrentSession, signUp } from '../services/supabaseService';
 
 const { height } = Dimensions.get('window');
 
@@ -22,6 +24,8 @@ interface FormData {
   firstName: string;
   lastName: string;
   email: string;
+  password: string;
+  confirmPassword: string;
   dob: string;
   agreed: boolean;
 }
@@ -30,6 +34,8 @@ interface FormErrors {
   firstName?: string;
   lastName?: string;
   email?: string;
+  password?: string;
+  confirmPassword?: string;
   dob?: string;
   agreed?: string;
 }
@@ -70,10 +76,13 @@ export default function SignUpScreen() {
     firstName: '',
     lastName: '',
     email: '',
+    password: '',
+    confirmPassword: '',
     dob: '',
     agreed: false,
   });
   const [errors, setErrors]   = useState<FormErrors>({});
+  const [authError, setAuthError] = useState('');
   const [loading, setLoading] = useState(false);
 
   const fadeAnim  = useRef(new Animated.Value(0)).current;
@@ -84,6 +93,13 @@ export default function SignUpScreen() {
       Animated.timing(fadeAnim, { toValue: 1, duration: 500, useNativeDriver: true }),
       Animated.spring(slideAnim, { toValue: 0, useNativeDriver: true, tension: 60, friction: 10 }),
     ]).start();
+
+    void (async () => {
+      const session = await getCurrentSession();
+      if (session) {
+        router.replace('/dashboard');
+      }
+    })();
   }, []);
 
   const updateField = (field: keyof FormData, value: string | boolean) => {
@@ -102,6 +118,16 @@ export default function SignUpScreen() {
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
       e.email = 'Enter a valid email address';
     }
+    if (!form.password.trim()) {
+      e.password = 'Password is required';
+    } else if (form.password.length < 8) {
+      e.password = 'Use at least 8 characters';
+    }
+    if (!form.confirmPassword.trim()) {
+      e.confirmPassword = 'Please confirm your password';
+    } else if (form.password !== form.confirmPassword) {
+      e.confirmPassword = 'Passwords do not match';
+    }
     if (!form.dob.trim())   e.dob    = 'Date of birth is required';
     if (!form.agreed)       e.agreed = 'You must agree to continue';
     setErrors(e);
@@ -111,10 +137,38 @@ export default function SignUpScreen() {
   const handleSignUp = () => {
     if (!validate()) return;
     setLoading(true);
-    setTimeout(() => {
+    setAuthError('');
+
+    void (async () => {
+      const { data, error } = await signUp(
+        form.email.trim().toLowerCase(),
+        form.password,
+        {
+          name: `${form.firstName.trim()} ${form.lastName.trim()}`.trim(),
+          first_name: form.firstName.trim(),
+          last_name: form.lastName.trim(),
+          date_of_birth: form.dob.trim(),
+        }
+      );
+
       setLoading(false);
-      router.replace('/dashboard');
-    }, 1500);
+
+      if (error) {
+        setAuthError(error);
+        return;
+      }
+
+      if (data?.session) {
+        router.replace('/dashboard');
+        return;
+      }
+
+      Alert.alert(
+        'Verify your email',
+        'Your account is ready. Check your inbox to verify your email, then sign in.'
+      );
+      router.replace('/login');
+    })();
   };
 
   const formatDOB = (text: string) => {
@@ -168,6 +222,7 @@ export default function SignUpScreen() {
                   onChangeText={(v) => updateField('firstName', v)}
                   error={errors.firstName}
                   autoCapitalize="words"
+                  autoComplete="given-name"
                   containerStyle={styles.halfInput}
                   leftElement={
                     <Ionicons name="person-outline" size={16} color={Colors.textMuted} />
@@ -180,6 +235,7 @@ export default function SignUpScreen() {
                   onChangeText={(v) => updateField('lastName', v)}
                   error={errors.lastName}
                   autoCapitalize="words"
+                  autoComplete="family-name"
                   containerStyle={styles.halfInput}
                 />
               </View>
@@ -192,10 +248,39 @@ export default function SignUpScreen() {
                 onChangeText={(v) => updateField('email', v)}
                 error={errors.email}
                 keyboardType="email-address"
+                autoComplete="email"
                 autoCapitalize="none"
                 autoCorrect={false}
                 leftElement={
                   <Ionicons name="mail-outline" size={18} color={Colors.textMuted} />
+                }
+              />
+
+              <InputField
+                label="Password"
+                placeholder="Create a password"
+                value={form.password}
+                onChangeText={(v) => updateField('password', v)}
+                error={errors.password}
+                isPassword
+                autoComplete="new-password"
+                returnKeyType="next"
+                leftElement={
+                  <Ionicons name="lock-closed-outline" size={18} color={Colors.textMuted} />
+                }
+              />
+
+              <InputField
+                label="Confirm Password"
+                placeholder="Repeat your password"
+                value={form.confirmPassword}
+                onChangeText={(v) => updateField('confirmPassword', v)}
+                error={errors.confirmPassword}
+                isPassword
+                autoComplete="new-password"
+                returnKeyType="next"
+                leftElement={
+                  <Ionicons name="lock-closed-outline" size={18} color={Colors.textMuted} />
                 }
               />
 
@@ -241,17 +326,19 @@ export default function SignUpScreen() {
                 style={styles.signUpBtn}
               />
 
+              {authError ? <Text style={styles.authError}>{authError}</Text> : null}
+
               <Divider label="OR" />
 
               <View style={styles.socialButtons}>
                 <Button
                   label="Continue with Google"
-                  onPress={() => {}}
+                  onPress={() => Alert.alert('Coming soon', 'Google sign-up is not connected yet.')}
                   variant="google"
                 />
                 <Button
                   label="Continue with Apple"
-                  onPress={() => {}}
+                  onPress={() => Alert.alert('Coming soon', 'Apple sign-up is not connected yet.')}
                   variant="apple"
                 />
               </View>
@@ -400,6 +487,12 @@ const styles = StyleSheet.create({
   },
   signUpBtn: {
     marginBottom: Spacing.xs,
+  },
+  authError: {
+    fontSize: FontSize.sm,
+    color: Colors.error,
+    marginBottom: Spacing.md,
+    fontFamily: 'Inter_500Medium',
   },
   socialButtons: {
     gap: Spacing.sm,

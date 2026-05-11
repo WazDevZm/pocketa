@@ -28,8 +28,15 @@ export const ThemeModeProvider = ({
     setThemeModeState(mode);
     await saveThemeMode(mode);
 
-    // Many screens create styles at module scope, so a JS reload guarantees theme rebuild.
-    await Updates.reloadAsync();
+    // Many screens create styles at module scope, so a JS reload keeps the palette consistent.
+    // Reload failures should never surface to the user during a theme toggle.
+    try {
+      if (Updates.isEnabled) {
+        await Updates.reloadAsync();
+      }
+    } catch (error) {
+      console.warn('Theme reload skipped:', error);
+    }
   }, []);
 
   const toggleThemeMode = useCallback(async () => {
